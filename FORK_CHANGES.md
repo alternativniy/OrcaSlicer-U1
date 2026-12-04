@@ -314,6 +314,14 @@ cannot rebuild deps; use *Re-run all jobs* or a new dispatch.
 
 ## Verification state of the integrated branch
 
+State on 2026-12-04 (`release/v2.5-u1` on the v2.5.3 base), Linux Release:
+- `ctest` registered 3148 tests. 3134 passed and 14 were skipped (locale and Python bindings).
+- `scripts/run_clang_tidy.sh -b v2.5.3` passed. All 23 updated translation catalogs passed `msgfmt`
+  format and header checks.
+- `orca-test-repo` at `fa771896bb22`: 84 passed, 4 skipped and 5 expected failures.
+- Profile tool, version and legacy compatibility checks passed tree-wide. The validator loaded all 73
+  vendors, checked the historical user preset fixtures, and completed 92 Snapmaker test slices.
+
 State on 2026-11-23 (`release/v2.5-u1` on the v2.5.2 base, with all of the above), Release build:
 - full `ctest` (3090 tests, `-j8`): all pass, `cli_malformed_input` included. Locale and Python binding
   tests skip on this machine. On 2.5.0 the MoonrakerPrinterAgent `Stopping the status stream sends the

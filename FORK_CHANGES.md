@@ -1,13 +1,13 @@
 # Fork Changes
 
-Everything in this repo that is **not** upstream OrcaSlicer/OrcaSlicer 2.5.2 — what to re-check or
+Everything in this repo that is **not** upstream OrcaSlicer/OrcaSlicer 2.5.3 — what to re-check or
 re-apply when moving to a newer upstream base. A maintenance checklist, not a user changelog.
 
 `release/v2.5-u1` is the integration branch. It started at tag `v2.5.0` (`40ecc66f78`, on
-`upstream/release/v2.5.0`, not on `upstream/main`) and was moved to tag `v2.5.2` (`f92a7c065c`, on
-`upstream/release/v2.5.2`) by merging the tag (branch `sync/v2.5.2`); the topic branches below still
-start at `v2.5.0`. The 2.4 line and its history live on `release/v2.4-u1`; its `FORK_CHANGES.md` has the background of every change ported from there
-(`git show release/v2.4-u1:FORK_CHANGES.md`). Change numbers in brackets, e.g. (2.4 #15), refer to it.
+`upstream/release/v2.5.0`, not on `upstream/main`). The `sync/v2.5.2` and `sync/v2.5.3` branches
+merged the upstream tags `v2.5.2` (`f92a7c065c`) and `v2.5.3` (`40c05129f5`). The topic branches
+below still start at `v2.5.0`. The background of the 2.4 changes is in
+`git show release/v2.4-u1:FORK_CHANGES.md`. Change numbers in brackets, e.g. (2.4 #15), refer to it.
 
 ## How this list was built
 
@@ -74,11 +74,11 @@ The `fixup!` commits on `port25/u1-m220` and `port25/purge-to-bin` were made aft
   upstream: other vendors' profiles keep coming from upstream. The Snapmaker bundle is kept out of
   reach by its version instead, see change 8.
 - `src/slic3r/GUI/GUI_App.cpp` `check_new_version_sf()` — the version regex accepts dot-separated
-  identifiers with embedded hyphens (`2.5.2-u1-1.0.0`). New in 2.5: upstream appends an updater query
+  identifiers with embedded hyphens (`2.5.3-u1-1.0.0`). New in 2.5: upstream appends an updater query
   (installation id, OS info) and may sign it (`X-Orca-Sig`); both are now sent only when the URL is
   upstream's `check-version.orcaslicer.com`, not to GitHub. A single-release response
   (`releases/latest`) is parsed by upstream's code as is.
-- `version.inc` — `SoftFever_VERSION` `2.5.2-u1-1.0.0`: upstream base, then the fork's own semver. The
+- `version.inc` — `SoftFever_VERSION` `2.5.3-u1-1.0.0`: upstream base, then the fork's own semver. The
   fork semver restarts at `1.0.0` on every new upstream base. Bump it only when the current version is
   already tagged (`git tag --list "v*u1*"`).
 - Commit: `098ebf96e4` (ported from `85c6e7a3e9`).
@@ -89,11 +89,11 @@ The `fixup!` commits on `port25/u1-m220` and `port25/purge-to-bin` were made aft
 checkout named OrcaSlicer; now `${{ github.workspace }}`. It went missing once in a 2.4 merge — grep the
 file for `/__w/` after every upstream merge.
 - Commit: `6795b28c52` (ported from `f98502faef`).
-- `build_orca.yml` CLI tests: `orca-test-repo` is pinned to `fa771896bb22` (2026-11-12), its state at
-  the v2.5.2 base: the v2.5.0 pin `4674f68bbc78` plus the #17439 case marked fixed; later commits only
-  refresh the CLI surface snapshot from upstream main. The test repo follows upstream main; on the 2.4
-  base its HEAD broke the fork's CI on version drift (`2d7fb76e6d`). **Re-pin on every new upstream
-  base.** Commits `441e76c043`, `e10756e945`.
+- `build_orca.yml` CLI tests: `orca-test-repo` is pinned to `fa771896bb22` (2026-11-12), the v2.5.0 pin
+  `4674f68bbc78` plus the #17439 case marked fixed. The pin covers both 2.5.2 and 2.5.3. Later test-repo
+  commits through the 2.5.3 release only refresh the CLI surface snapshot from upstream main. On the
+  2.4 base, the test repo's HEAD broke CI on version drift (`2d7fb76e6d`). **Re-check the pin on every
+  new upstream base.** Commits `441e76c043`, `e10756e945`.
 
 ### 3. Snapmaker U1 speed override restored after the wipe tower purge (2.4 #8)
 
@@ -111,7 +111,7 @@ as Snapmaker's own Orca fork; U1 firmware handles `M220 B/R` in `gcode_move.py`)
 
 ### 4. By-object collision check from upstream main (2.4 #12)
 
-Merged upstream after the 2.5.0 branch was cut, so not in `v2.5.0` nor `v2.5.2`. Cherry-picked from
+Merged upstream after the 2.5.0 branch was cut, and still absent from `v2.5.3`. Cherry-picked from
 `upstream/main`:
 - `a7833dd69b` ← `a30ca5e54a` #14987 — print tall objects later when the list order would collide.
 - `4e67815be2` ← `8cdc68a6a0` #17217 — keep copies of one object in list order. Test conflict with 2.5's
@@ -124,6 +124,10 @@ Merged upstream after the 2.5.0 branch was cut, so not in `v2.5.0` nor `v2.5.2`.
   clearance (new `PrintObject::print_z_max()`). Its two "No sparse layers" raft tests need helpers from
   #16999 (in 2.5.2, not in the branch's v2.5.0 base), so they were added after the 2.5.2 merge
   (`b5a32cf70c`).
+
+In 2.5.3, upstream #17918 changes prime tower depth estimation for multiple instances, and #17304
+uses a separate clearance margin around the compacted tower during arrangement. The six backports
+still provide the sequential print order and the clearance checks against the printed object height.
 
 **Drop all six** once the upstream base includes them (2.6). Before that, check
 `git log 7243d15ea2..upstream/main -- src/libslic3r/Print.cpp` for further follow-ups (last checked
@@ -229,12 +233,13 @@ seam in 2.5.0, on-printer purge timing (needs Snapmaker/u1-klipper changes that 
 `dev` version keep them off). An upstream Snapmaker bundle with a higher version would be offered as a
 configuration update and, if accepted, replace the fork's U1 profiles (purge to bin template, change
 G-code, tool change wait).
-- `Snapmaker.json` `version` is `99.00.00.02`: the app folds a four-part version into
+- `Snapmaker.json` `version` is `99.00.00.03`: the app folds a four-part version into
   `major.minor.(patch*100+build)` and compares that, so major 99 is out of upstream's reach; the rest
   counts the fork's profile releases. Bump the last component on every fork profile change.
 - **On every upstream merge or sync: diff upstream's `resources/profiles/Snapmaker*` against ours and merge
   their changes in by hand**, keeping the fork's deltas (changes 6, 7, this section). Last synced with
-  upstream `02.04.00.22` (v2.5.2). The same rule is in `CLAUDE.md`.
+  upstream `02.04.00.22` (v2.5.3). Upstream shipped the same Snapmaker presets in v2.5.2 and v2.5.3.
+  The same rule is in `CLAUDE.md`.
 - Fork deltas in the U1 profiles besides 6 and 7 (`09aaf46eda`):
   - change G-code, print by object: the lift is absolute (`G90`, default `max_print_height`), as in
     Snapmaker's 20261003 change G-code; upstream's 20260607 sends the absolute height as a relative move.
